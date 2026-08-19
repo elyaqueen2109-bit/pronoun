@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>✨ Pronouns Trainer – Floating Edition</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.12);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.2);
+            --shadow-xl: 0 20px 40px rgba(0,0,0,0.3);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 30px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        .game-card {
+            position: relative;
+            z-index: 1;
+            max-width: 750px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+            padding: 35px 30px;
+            backdrop-filter: blur(20px);
+            transition: var(--transition);
+            animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* Timer Circle */
+        .timer-container {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+        }
+
+        .timer-circle {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 8;
+        }
+
+        .timer-circle-progress {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-icon {
+            font-size: 1.2rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sentence-container {
+            background: linear-gradient(135deg, #f8fafc, #e0e7ff);
+            padding: 30px 25px;
+            border-radius: var(--radius-md);
+            margin: 20px 0;
+            position: relative;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sentence {
+            font-size: 1.8rem;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.4;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .blank {
+            display: inline-block;
+            min-width: 80px;
+            background: #fff;
+            border: 3px dashed var(--primary);
+            border-radius: var(--radius-sm);
+            padding: 5px 15px;
+            margin: 0 5px;
+            color: var(--primary);
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { border-color: var(--primary); }
+            50% { border-color: var(--secondary); }
+        }
+
+        .filled-answer {
+            display: inline-block;
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-radius: var(--radius-sm);
+            padding: 5px 15px;
+            margin: 0 5px;
+            font-weight: 700;
+            color: #065f46;
+            animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Floating Options */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+            perspective: 1000px;
+        }
+
+        .opt-btn {
+            background: #fff;
+            border: 2px solid #e5e7eb;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 18px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+            animation: floatButton 3s ease-in-out infinite;
+            transform-style: preserve-3d;
+        }
+
+        .opt-btn:nth-child(1) { animation-delay: 0s; }
+        .opt-btn:nth-child(2) { animation-delay: 0.5s; }
+        .opt-btn:nth-child(3) { animation-delay: 1s; }
+        .opt-btn:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes floatButton {
+            0%, 100% {
+                transform: translateY(0) rotateX(0deg);
+                box-shadow: var(--shadow-md);
+            }
+            25% {
+                transform: translateY(-5px) rotateX(5deg);
+                box-shadow: var(--shadow-lg);
+            }
+            50% {
+                transform: translateY(0) rotateX(0deg);
+                box-shadow: var(--shadow-md);
+            }
+            75% {
+                transform: translateY(3px) rotateX(-3deg);
+                box-shadow: var(--shadow-sm);
+            }
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+            border-color: var(--primary);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: var(--shadow-xl);
+            animation-play-state: paused;
+        }
+
+        .opt-btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .opt-btn.correct {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            border-color: var(--success);
+            animation: shake 0.5s;
+        }
+
+        .opt-btn.wrong {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            border-color: var(--danger);
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin: 15px 0;
+            transition: var(--transition);
+            min-height: 50px;
+        }
+
+        .message.info {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .message.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: #991b1b;
+        }
+
+        .nav-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .key-hints {
+            display: flex;
+            gap: 10px;
+        }
+
+        .key-hint {
+            background: #f3f4f6;
+            padding: 8px 15px;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+
+        .key {
+            display: inline-block;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-family: monospace;
+            font-weight: 700;
+            box-shadow: 0 2px 0 #d1d5db;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .next-btn:active {
+            transform: translateY(0);
+        }
+
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Course Link */
+        .course-link {
+            text-align: center;
+            margin: 15px 0;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .course-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .course-link a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* Share Button */
+        .share-btn {
+            background: linear-gradient(135deg, #34d399, #10b981);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            color: #fff;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-md);
+            margin: 15px auto;
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .share-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f9fafb;
+            border-radius: var(--radius-sm);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .modal-btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .modal-btn-secondary {
+            background: #e5e7eb;
+            color: var(--text-primary);
+        }
+
+        @media (max-width: 600px) {
+            .game-card { padding: 20px 15px; }
+            h1 { font-size: 2rem; }
+            .sentence { font-size: 1.4rem; }
+            .opt-btn { font-size: 1.1rem; padding: 14px; }
+            .options-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-panel { flex-direction: column; align-items: stretch; }
+            .next-btn { justify-content: center; }
+            .key-hints { justify-content: center; }
+            .timer-container {
+                width: 60px;
+                height: 60px;
+                top: -10px;
+                right: -10px;
+            }
+            .timer-text { font-size: 1.2rem; }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background: white;
+                padding: 20px;
+                display: block;
+            }
+            
+            .particles,
+            .game-card {
+                display: none;
+            }
+            
+            .print-container {
+                display: block !important;
+            }
+            
+            .print-question {
+                break-inside: avoid;
+                margin-bottom: 15px;
+                padding: 12px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                font-size: 1.2rem;
+                line-height: 1.6;
+                page-break-inside: avoid;
+            }
+            
+            .print-question strong {
+                color: #4f46e5;
+            }
+            
+            .print-header {
+                text-align: center;
+                margin-bottom: 30px;
+                font-size: 2rem;
+                font-weight: bold;
+                color: #4f46e5;
+            }
+            
+            .print-footer {
+                margin-top: 30px;
+                text-align: center;
+                font-size: 0.9rem;
+                color: #6b7280;
+            }
+            
+            .print-course-link {
+                margin-top: 30px;
+                padding: 20px;
+                text-align: center;
+                background: #f3f4f6;
+                border-radius: 10px;
+                page-break-inside: avoid;
+            }
+            
+            .print-course-link a {
+                color: #4f46e5;
+                font-weight: 600;
+                text-decoration: underline;
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Hidden print container on screen */
+        .print-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    
+    <!-- Print Container (only visible when printing) -->
+    <div class="print-container" id="printContainer">
+        <div class="print-header">📚 Pronouns Trainer - Worksheet</div>
+        <div id="printContent"></div>
+        <div class="print-course-link">
+            <a href="https://vk.com/@englishlessonstore-interaktivy-s-ii-ot-idei-do-ssylki-na-igru" target="_blank">
+                🎓 Хотите научиться создавать такие же тренажёры? Подробности здесь →
+            </a>
+        </div>
+        <div class="print-footer">Generated by Pronouns Trainer | Practice makes perfect!</div>
+    </div>
+    
+    <div class="game-card">
+        <div class="header">
+            <h1>📚 Pronouns Trainer</h1>
+            <span class="subtitle">Master English Pronouns ✨</span>
+            
+            <!-- Timer Circle -->
+            <div class="timer-container">
+                <svg class="timer-circle" viewBox="0 0 100 100">
+                    <circle class="timer-circle-bg" cx="50" cy="50" r="45"/>
+                    <circle class="timer-circle-progress" id="timerProgress" cx="50" cy="50" r="45"
+                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                </svg>
+                <div class="timer-text" id="timerText">10</div>
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="stat-icon">📝</span>
+                <span>Card <span id="currentCardNum">1</span>/<span id="totalCards">50</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">⭐</span>
+                <span>Score: <span id="scoreValue">0</span></span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">📊</span>
+                <span>Accuracy: <span id="accuracyValue">100%</span></span>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Course Link -->
+        <div class="course-link">
+            <a href="https://vk.com/@englishlessonstore-interaktivy-s-ii-ot-idei-do-ssylki-na-igru" target="_blank">
+                🎓 Хотите научиться создавать такие же тренажёры? Подробности здесь →
+            </a>
+        </div>
+
+        <div class="sentence-container">
+            <div class="sentence" id="sentenceText"></div>
+        </div>
+
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <div class="message info" id="messageBox">
+            💡 Choose the correct pronoun
+        </div>
+
+        <!-- Share Button -->
+        <button class="share-btn" id="shareButton">
+            📤 Share with Teacher
+        </button>
+
+        <div class="nav-panel">
+            <div class="key-hints">
+                <div class="key-hint">
+                    <span class="key">←</span> Back
+                </div>
+                <div class="key-hint">
+                    <span class="key">→</span> Next
+                </div>
+            </div>
+            <button class="next-btn" id="nextButton">
+                NEXT CARD <span>➡️</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div class="modal" id="shareModal">
+        <div class="modal-content">
+            <div class="modal-header">📊 Your Results</div>
+            <div class="modal-body">
+                <div class="result-item">
+                    <span>Total Cards:</span>
+                    <strong>50</strong>
+                </div>
+                <div class="result-item">
+                    <span>Score:</span>
+                    <strong id="modalScore">0</strong>
+                </div>
+                <div class="result-item">
+                    <span>Accuracy:</span>
+                    <strong id="modalAccuracy">100%</strong>
+                </div>
+                <div class="result-item">
+                    <span>Completed:</span>
+                    <strong id="modalCompleted">No</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" id="copyResultBtn">📋 Copy Results</button>
+                <button class="modal-btn modal-btn-secondary" id="closeModalBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- QUESTION BANK ----------
+        const questionBank = [
+            { text: "Hi! _____ am Tom. What's your name?", options: ["I", "Me", "My"], correct: "I" },
+            { text: "Please help _____ with my homework.", options: ["me", "I", "my"], correct: "me" },
+            { text: "John and Kate are with _____ mum.", options: ["they're", "their", "them"], correct: "their" },
+            { text: "Can you see _____? (John and Kate)", options: ["they", "them", "their"], correct: "them" },
+            { text: "_____ teacher is Mr Black.", options: ["We", "Our", "Us"], correct: "Our" },
+            { text: "He teaches _____ every day.", options: ["we", "us", "our"], correct: "us" },
+            { text: "Emma and David are friends. _____ likes him.", options: ["She", "Her", "Hers"], correct: "She" },
+            { text: "David likes _____.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "Can _____ help you?", options: ["we", "us", "our"], correct: "we" },
+            { text: "Hello! Can I help _____?", options: ["your", "you", "yours"], correct: "you" },
+            { text: "This message is for Rosie. It's for _____.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "Listen to the music. Listen to _____.", options: ["it", "its", "them"], correct: "it" },
+            { text: "Please open your books. Open _____.", options: ["they", "them", "their"], correct: "them" },
+            { text: "Look at Jack! Look at _____!", options: ["he", "him", "his"], correct: "him" },
+            { text: "Come with John and me. Come with _____.", options: ["we", "us", "our"], correct: "us" },
+            { text: "I like you and Kim. I like _____.", options: ["you", "your", "yours"], correct: "you" },
+            { text: "Jack's got a sister. _____ name is Mary.", options: ["His", "Her", "She"], correct: "Her" },
+            { text: "Do you like my sister? — Yes, I like _____.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "I'm 14 next week. _____ birthday is on Tuesday.", options: ["My", "Mine", "Me"], correct: "My" },
+            { text: "I've got two cousins, Tom and Harry. I like _____.", options: ["they", "them", "their"], correct: "them" },
+            { text: "_____ 're good fun. (Tom and Harry)", options: ["They", "Them", "Their"], correct: "They" },
+            { text: "I've got some homework. _____ 's difficult.", options: ["It", "Its", "He"], correct: "It" },
+            { text: "Can you help _____?", options: ["I", "me", "my"], correct: "me" },
+            { text: "I've got two brothers. _____ parents are teachers.", options: ["Our", "Their", "They're"], correct: "Their" },
+            { text: "Where's John? Can you see _____?", options: ["he", "him", "his"], correct: "him" },
+            { text: "This is my sister. Look at _____!", options: ["she", "her", "hers"], correct: "her" },
+            { text: "We like ice cream. Give _____ some!", options: ["we", "us", "our"], correct: "us" },
+            { text: "That's Peter. _____ car is red.", options: ["His", "He's", "Him"], correct: "His" },
+            { text: "The children are happy. _____ are playing.", options: ["They", "Them", "Their"], correct: "They" },
+            { text: "I have a pet. _____ name is Lucky.", options: ["Its", "It's", "It"], correct: "Its" },
+            { text: "My brother and I ride bikes. Dad gave _____ new helmets.", options: ["us", "we", "our"], correct: "us" },
+            { text: "This is a present for _____.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "_____ am from Spain.", options: ["I", "Me", "My"], correct: "I" },
+            { text: "Are these keys _____?", options: ["your", "yours", "you"], correct: "yours" },
+            { text: "That's my book. Give it to _____.", options: ["me", "I", "my"], correct: "me" },
+            { text: "They are friends. _____ names are Ben and Tom.", options: ["Their", "They're", "Them"], correct: "Their" },
+            { text: "Look at the monkeys! _____ are funny.", options: ["They", "Them", "Their"], correct: "They" },
+            { text: "Please tell _____ the truth.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "My mum is kind. I love _____.", options: ["she", "her", "hers"], correct: "her" },
+            { text: "_____ like pizza very much. (my friends and I)", options: ["We", "Us", "Our"], correct: "We" },
+            { text: "Where are _____ keys? I can't find them.", options: ["my", "mine", "me"], correct: "my" },
+            { text: "This is not my jacket. It's _____. (Anna)", options: ["her", "hers", "she"], correct: "hers" },
+            { text: "Tom and I are in the garden. Come and join _____.", options: ["we", "us", "our"], correct: "us" },
+            { text: "The cat is sleeping. _____ tail is fluffy.", options: ["Its", "It's", "It"], correct: "Its" },
+            { text: "Hello! _____ name is Lucy.", options: ["My", "Mine", "Me"], correct: "My" },
+            { text: "Can you give the book to _____?", options: ["he", "him", "his"], correct: "him" },
+            { text: "This is a secret between you and _____.", options: ["I", "me", "my"], correct: "me" },
+            { text: "_____ dog is very friendly. (we)", options: ["Our", "Us", "We"], correct: "Our" },
+            { text: "I called Mary, but _____ didn't answer.", options: ["she", "her", "hers"], correct: "she" },
+            { text: "Look at the boys. Can you see _____?", options: ["they", "them", "their"], correct: "them" }
+        ];
+
+        // ---------- GAME STATE ----------
+        let currentCards = [];
+        let currentIndex = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let correctAnswers = 0;
+        let answered = false;
+        let currentCorrectAnswer = "";
+        let currentOriginalText = "";
+        let timerInterval = null;
+        let timeLeft = 10;
+        const TIME_PER_QUESTION = 10;
+
+        // DOM elements
+        const sentenceDiv = document.getElementById("sentenceText");
+        const optionsContainer = document.getElementById("optionsContainer");
+        const messageBox = document.getElementById("messageBox");
+        const scoreSpan = document.getElementById("scoreValue");
+        const currentCardSpan = document.getElementById("currentCardNum");
+        const totalCardsSpan = document.getElementById("totalCards");
+        const nextButton = document.getElementById("nextButton");
+        const accuracySpan = document.getElementById("accuracyValue");
+        const progressFill = document.getElementById("progressFill");
+        const timerProgress = document.getElementById("timerProgress");
+        const timerText = document.getElementById("timerText");
+        const printContent = document.getElementById("printContent");
+        const shareButton = document.getElementById("shareButton");
+        const shareModal = document.getElementById("shareModal");
+        const modalScore = document.getElementById("modalScore");
+        const modalAccuracy = document.getElementById("modalAccuracy");
+        const modalCompleted = document.getElementById("modalCompleted");
+        const copyResultBtn = document.getElementById("copyResultBtn");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+        totalCardsSpan.innerText = questionBank.length;
+
+        // ---------- SOUND EFFECTS ----------
+        let audioCtx = null;
+        
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().then(() => playSound(type));
+                    return;
+                }
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                if (type === 'correct') {
+                    osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'click') {
+                    osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.1);
+                } else if (type === 'tick') {
+                    osc.frequency.setValueAtTime(1000, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.05);
+                }
+            } catch(e) {}
+        }
+
+        // ---------- TIMER ----------
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = TIME_PER_QUESTION;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 3 && timeLeft > 0) {
+                    playSound('tick');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            timerText.textContent = timeLeft;
+            
+            const circumference = 2 * Math.PI * 45;
+            const offset = circumference * (1 - timeLeft / TIME_PER_QUESTION);
+            timerProgress.style.strokeDashoffset = offset;
+            
+            if (timeLeft <= 3) {
+                timerProgress.style.stroke = '#ef4444';
+                timerText.style.color = '#ef4444';
+            } else {
+                timerProgress.style.stroke = '#6366f1';
+                timerText.style.color = '#1f2937';
+            }
+        }
+
+        function timeOut() {
+            if (!answered) {
+                totalAnswered++;
+                messageBox.className = "message error";
+                messageBox.innerHTML = `⏰ Time's up! The correct answer is "${currentCorrectAnswer}"`;
+                
+                // Show correct answer
+                const allBtns = document.querySelectorAll(".opt-btn");
+                allBtns.forEach(btn => {
+                    btn.disabled = true;
+                    if (btn.textContent === currentCorrectAnswer) {
+                        btn.classList.add("correct");
+                    }
+                });
+                
+                sentenceDiv.innerHTML = currentOriginalText.replace(/_____/g, 
+                    `<span class="filled-answer">${currentCorrectAnswer}</span>`);
+                
+                answered = true;
+                playSound('wrong');
+                updateAccuracy();
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerInterval);
+        }
+
+        // ---------- FUNCTIONS ----------
+        function updateProgress() {
+            const progress = (currentIndex / currentCards.length) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        function updateAccuracy() {
+            if (totalAnswered === 0) {
+                accuracySpan.innerText = '100%';
+            } else {
+                const accuracy = Math.round((correctAnswers / totalAnswered) * 100);
+                accuracySpan.innerText = accuracy + '%';
+            }
+        }
+
+        function renderCurrentCard() {
+            const card = currentCards[currentIndex];
+            if (!card) return;
+
+            currentOriginalText = card.text;
+            currentCorrectAnswer = card.correct;
+            
+            // Render sentence with blank
+            sentenceDiv.innerHTML = currentOriginalText.replace(/_____/g, '<span class="blank">______</span>');
+            
+            // Render options
+            optionsContainer.innerHTML = "";
+            card.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "opt-btn";
+                btn.textContent = opt;
+                btn.addEventListener("click", () => handleAnswer(opt, btn));
+                optionsContainer.appendChild(btn);
+            });
+
+            answered = false;
+            messageBox.className = "message info";
+            messageBox.innerHTML = "💡 Choose the correct pronoun";
+            nextButton.disabled = false;
+            updateProgress();
+            startTimer();
+        }
+
+        function handleAnswer(selected, btnElement) {
+            if (answered) return;
+
+            stopTimer();
+            const isCorrect = (selected === currentCorrectAnswer);
+            totalAnswered++;
+            
+            const allBtns = document.querySelectorAll(".opt-btn");
+            allBtns.forEach(btn => { btn.disabled = true; });
+
+            allBtns.forEach(btn => {
+                if (btn.textContent === currentCorrectAnswer) {
+                    btn.classList.add("correct");
+                }
+                if (btn === btnElement && !isCorrect) {
+                    btn.classList.add("wrong");
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                correctAnswers++;
+                scoreSpan.innerText = score;
+                messageBox.className = "message success";
+                messageBox.innerHTML = "✅ Perfect! You got it right!";
+                playSound('correct');
+            } else {
+                messageBox.className = "message error";
+                messageBox.innerHTML = `❌ Not quite! The correct answer is "${currentCorrectAnswer}"`;
+                playSound('wrong');
+            }
+
+            // Fill in the correct answer
+            sentenceDiv.innerHTML = currentOriginalText.replace(/_____/g, 
+                `<span class="filled-answer">${currentCorrectAnswer}</span>`);
+            
+            answered = true;
+            updateAccuracy();
+        }
+
+        function nextCard() {
+            if (!answered) {
+                messageBox.className = "message info";
+                messageBox.innerHTML = "⚠️ Please answer the question first!";
+                return;
+            }
+
+            stopTimer();
+            
+            if (currentIndex + 1 < currentCards.length) {
+                currentIndex++;
+                currentCardSpan.innerText = currentIndex + 1;
+                renderCurrentCard();
+                playSound('click');
+            } else {
+                // Game completed
+                messageBox.className = "message success";
+                messageBox.innerHTML = "🎉 Congratulations! You've completed all cards!";
+                nextButton.disabled = true;
+                shareButton.style.display = 'flex';
+                
+                setTimeout(() => {
+                    if (confirm("🏆 Amazing job! Would you like to play again?")) {
+                        shuffleAndReset();
+                        shareButton.style.display = 'none';
+                    }
+                }, 500);
+            }
+        }
+
+        function previousCard() {
+            if (currentIndex > 0) {
+                stopTimer();
+                currentIndex--;
+                currentCardSpan.innerText = currentIndex + 1;
+                renderCurrentCard();
+                playSound('click');
+            }
+        }
+
+        function shuffleAndReset() {
+            currentCards = [...questionBank];
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+            currentIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            correctAnswers = 0;
+            scoreSpan.innerText = score;
+            currentCardSpan.innerText = 1;
+            updateAccuracy();
+            renderCurrentCard();
+            answered = false;
+            nextButton.disabled = false;
+            shareButton.style.display = 'none';
+        }
+
+        // ---------- SHARE FUNCTION ----------
+        function showShareModal() {
+            modalScore.innerText = score;
+            modalAccuracy.innerText = accuracySpan.innerText;
+            modalCompleted.innerText = 'Yes';
+            shareModal.style.display = 'flex';
+        }
+
+        function copyResults() {
+            const resultText = `Pronouns Trainer Results:\n` +
+                `Total Cards: 50\n` +
+                `Score: ${score}\n` +
+                `Accuracy: ${accuracySpan.innerText}\n` +
+                `Completed: Yes`;
+            
+            navigator.clipboard.writeText(resultText).then(() => {
+                copyResultBtn.textContent = '✅ Copied!';
+                setTimeout(() => {
+                    copyResultBtn.textContent = '📋 Copy Results';
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy. Please copy manually.');
+            });
+        }
+
+        // ---------- PRINT FUNCTION ----------
+        function preparePrintContent() {
+            printContent.innerHTML = '';
+            
+            questionBank.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'print-question';
+                
+                const optionsList = question.options.join(' / ');
+                const textWithBlank = question.text.replace('_____', '______');
+                
+                questionDiv.innerHTML = `
+                    <strong>${index + 1}.</strong> ${textWithBlank}<br>
+                    <em>Options: ${optionsList}</em>
+                `;
+                
+                printContent.appendChild(questionDiv);
+            });
+        }
+
+        // ---------- PARTICLES ----------
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        nextButton.addEventListener('click', nextCard);
+        shareButton.addEventListener('click', showShareModal);
+        copyResultBtn.addEventListener('click', copyResults);
+        closeModalBtn.addEventListener('click', () => {
+            shareModal.style.display = 'none';
+        });
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") {
+                e.preventDefault();
+                nextCard();
+            } else if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                previousCard();
+            }
+        });
+
+        window.addEventListener('beforeprint', preparePrintContent);
+        preparePrintContent();
+
+        // ---------- INITIALIZATION ----------
+        createParticles();
+        shuffleAndReset();
+    </script>
+</body>
+</html>
