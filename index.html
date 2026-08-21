@@ -777,7 +777,7 @@
             { text: "_____ 're good fun. (Tom and Harry)", options: ["They", "Them", "Their"], correct: "They" },
             { text: "I've got some homework. _____ 's difficult.", options: ["It", "Its", "He"], correct: "It" },
             { text: "Can you help _____?", options: ["I", "me", "my"], correct: "me" },
-            { text: "I've got two brothers. _____ parents are teachers.", options: ["Our", "Their", "They're"], correct: "Their" },
+            { text: "I've got two brothers. _____ parents are teachers.", options: ["Our", "Their", "They're"], correct: "Our" },
             { text: "Where's John? Can you see _____?", options: ["he", "him", "his"], correct: "him" },
             { text: "This is my sister. Look at _____!", options: ["she", "her", "hers"], correct: "her" },
             { text: "We like ice cream. Give _____ some!", options: ["we", "us", "our"], correct: "us" },
@@ -1131,7 +1131,7 @@
                 questionDiv.className = 'print-question';
                 
                 const optionsList = question.options.join(' / ');
-                const textWithBlank = question.text.replace('_____', '______');
+                const textWithBlank = question.text.replace(/_____/g, '______');
                 
                 questionDiv.innerHTML = `
                     <strong>${index + 1}.</strong> ${textWithBlank}<br>
